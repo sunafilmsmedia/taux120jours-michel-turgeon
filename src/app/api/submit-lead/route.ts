@@ -3,7 +3,12 @@ import { randomUUID } from "crypto";
 import { renewalInputSchema } from "@/lib/validation";
 import { processLead } from "@/lib/engine";
 import { buildCrmPayload, sendToCrm } from "@/lib/crm";
-import { echeanceDate, FENETRE_BLOCAGE_JOURS } from "@/lib/decision";
+import {
+  echeanceDate,
+  FENETRE_BLOCAGE_JOURS,
+  MESSAGE_MONTANT_TROP_PETIT,
+  montantTropPetit,
+} from "@/lib/decision";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -47,13 +52,19 @@ export async function POST(request: Request) {
     );
   }
 
+  // Même garde-fou pour les prêts trop petits : Michel ne peut rien en faire
+  // (les frais de transfert mangent l'économie), donc pas de lead au CRM.
+  if (montantTropPetit(input.balance, input.debtsToConsolidate)) {
+    return NextResponse.json({ success: false, error: MESSAGE_MONTANT_TROP_PETIT }, { status: 422 });
+  }
+
   const leadId = randomUUID();
 
   try {
     const { result } = await processLead(input);
 
-    // Pas de seuil "trop petit" : un renouvellement hypothécaire vaut
-    // toujours un rappel de Michel, peu importe le verdict.
+    // Une fois passés les garde-fous (échéance, montant minimum), tous les
+    // verdicts valent un rappel de Michel.
     const crmPayload = buildCrmPayload(input, result.decision);
     const crm = await sendToCrm(crmPayload);
     if (!crm.ok) {

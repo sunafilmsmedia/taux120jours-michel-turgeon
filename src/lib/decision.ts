@@ -13,6 +13,24 @@ export const FENETRE_BLOCAGE_JOURS = 120;
 export const FRAIS_TRANSFERT = 0; // souvent payés par le nouveau prêteur
 export const SEUIL_GAIN_MINIMUM = 1000; // en bas de ça, briser ne vaut pas la peine
 
+/**
+ * Montant minimum du prêt à placer (solde hypothécaire + dettes à consolider)
+ * pour que le dossier soit envoyé à Michel. En dessous, les frais d'un
+ * changement de prêteur (notaire, etc.) dépassent ce que la personne peut
+ * économiser : son seul vrai levier est de négocier avec sa banque actuelle,
+ * donc ce n'est pas un lead pour un courtier. On additionne les dettes à
+ * consolider parce qu'un petit solde + une grosse consolidation reste un
+ * refinancement qui vaut la peine.
+ */
+export const MONTANT_MINIMUM_PRET = 150_000;
+
+export function montantTropPetit(balance: number, debtsToConsolidate: number): boolean {
+  return balance + debtsToConsolidate < MONTANT_MINIMUM_PRET;
+}
+
+export const MESSAGE_MONTANT_TROP_PETIT =
+  "Avec un montant aussi bas, changer de prêteur te coûterait plus cher en frais (notaire, etc.) que ce que tu économiserais. Ton meilleur levier : négocier directement avec ton prêteur actuel avant de signer son offre de renouvellement — demande-lui son meilleur taux et compare-le aux taux affichés ailleurs.";
+
 const JOURS_PAR_MOIS = 30.44;
 
 function isoDate(d: Date): string {
