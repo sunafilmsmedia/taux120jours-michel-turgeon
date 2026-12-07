@@ -10,8 +10,8 @@ import { LENDER_OPTIONS, MONTH_OPTIONS, RATE_TYPE_OPTIONS, YEAR_OPTIONS, type Ch
 import {
   echeanceDate,
   FENETRE_BLOCAGE_JOURS,
-  MESSAGE_MONTANT_TROP_PETIT,
-  montantTropPetit,
+  MESSAGE_SOLDE_TROP_PETIT,
+  soldeTropPetit,
 } from "@/lib/decision";
 import { computeLivePreview } from "@/lib/livePreview";
 import { formatCurrency } from "@/lib/format";
@@ -197,17 +197,13 @@ function validateStep(step: StepKey, a: Answers): boolean {
     case "rateType":
       return !!a.rateType;
     case "balance":
-      return typeof a.balance === "number" && a.balance > 0;
+      // Trop peu à payer sur l'hypothèque : on arrête ici, avant de demander
+      // les coordonnées (voir SOLDE_MINIMUM).
+      return typeof a.balance === "number" && a.balance > 0 && !soldeTropPetit(a.balance);
     case "lender":
       return !!a.lender;
     case "debts":
-      // Prêt total trop petit pour qu'un courtier puisse aider : on arrête ici,
-      // avant de demander les coordonnées (voir MONTANT_MINIMUM_PRET).
-      return (
-        typeof a.debtsToConsolidate === "number" &&
-        a.debtsToConsolidate >= 0 &&
-        !montantTropPetit(a.balance ?? 0, a.debtsToConsolidate)
-      );
+      return typeof a.debtsToConsolidate === "number" && a.debtsToConsolidate >= 0;
     case "contact":
       return (
         !!a.fullName?.trim() &&
@@ -494,6 +490,9 @@ function BalanceStep({ answers, update }: { answers: Answers; update: (patch: Pa
         />
         <p className="mt-2 text-xs text-muted">Glisse pour ajuster</p>
       </div>
+      {soldeTropPetit(value) && (
+        <p className="mt-4 rounded-xl bg-danger/5 px-4 py-3 text-sm text-danger">{MESSAGE_SOLDE_TROP_PETIT}</p>
+      )}
     </div>
   );
 }
@@ -508,9 +507,6 @@ function DebtsStep({
   advance: () => void;
 }) {
   const hasDebts = (answers.debtsToConsolidate ?? 0) > 0;
-  const balance = answers.balance ?? 0;
-  const tropPetit =
-    typeof answers.debtsToConsolidate === "number" && montantTropPetit(balance, answers.debtsToConsolidate);
 
   return (
     <div>
@@ -535,14 +531,13 @@ function DebtsStep({
         <button
           onClick={() => {
             update({ debtsToConsolidate: 0 });
-            if (!montantTropPetit(balance, 0)) advance();
+            advance();
           }}
           className="mt-3 w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-muted transition hover:border-primary/40 hover:bg-tint"
         >
           Aucune dette à consolider
         </button>
       )}
-      {tropPetit && <p className="mt-4 rounded-xl bg-danger/5 px-4 py-3 text-sm text-danger">{MESSAGE_MONTANT_TROP_PETIT}</p>}
     </div>
   );
 }

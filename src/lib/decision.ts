@@ -14,22 +14,21 @@ export const FRAIS_TRANSFERT = 0; // souvent payés par le nouveau prêteur
 export const SEUIL_GAIN_MINIMUM = 1000; // en bas de ça, briser ne vaut pas la peine
 
 /**
- * Montant minimum du prêt à placer (solde hypothécaire + dettes à consolider)
- * pour que le dossier soit envoyé à Michel. En dessous, les frais d'un
- * changement de prêteur (notaire, etc.) dépassent ce que la personne peut
- * économiser : son seul vrai levier est de négocier avec sa banque actuelle,
- * donc ce n'est pas un lead pour un courtier. On additionne les dettes à
- * consolider parce qu'un petit solde + une grosse consolidation reste un
- * refinancement qui vaut la peine.
+ * Solde hypothécaire en dessous duquel (inclusivement) le dossier n'est pas
+ * envoyé à Michel. Quand il reste 100 000 $ ou moins à payer, l'hypothèque
+ * est presque finie : le renouvellement ne vaut pas la peine pour un courtier
+ * (il faut un prêt relativement récent). On regarde UNIQUEMENT la réponse à
+ * la question « combien il reste à payer » — les dettes à consolider ne
+ * comptent pas dans ce seuil.
  */
-export const MONTANT_MINIMUM_PRET = 150_000;
+export const SOLDE_MINIMUM = 100_000;
 
-export function montantTropPetit(balance: number, debtsToConsolidate: number): boolean {
-  return balance + debtsToConsolidate < MONTANT_MINIMUM_PRET;
+export function soldeTropPetit(balance: number): boolean {
+  return balance <= SOLDE_MINIMUM;
 }
 
-export const MESSAGE_MONTANT_TROP_PETIT =
-  "Avec un montant aussi bas, changer de prêteur te coûterait plus cher en frais (notaire, etc.) que ce que tu économiserais. Ton meilleur levier : négocier directement avec ton prêteur actuel avant de signer son offre de renouvellement — demande-lui son meilleur taux et compare-le aux taux affichés ailleurs.";
+export const MESSAGE_SOLDE_TROP_PETIT =
+  "Avec 100 000 $ ou moins à payer sur ton hypothèque, changer de prêteur te coûterait plus cher en frais (notaire, etc.) que ce que tu économiserais. Ton meilleur levier : négocier directement avec ton prêteur actuel avant de signer son offre de renouvellement — demande-lui son meilleur taux et compare-le aux taux affichés ailleurs.";
 
 const JOURS_PAR_MOIS = 30.44;
 

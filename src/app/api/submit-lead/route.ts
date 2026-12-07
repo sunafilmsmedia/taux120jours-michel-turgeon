@@ -6,8 +6,8 @@ import { buildCrmPayload, sendToCrm } from "@/lib/crm";
 import {
   echeanceDate,
   FENETRE_BLOCAGE_JOURS,
-  MESSAGE_MONTANT_TROP_PETIT,
-  montantTropPetit,
+  MESSAGE_SOLDE_TROP_PETIT,
+  soldeTropPetit,
 } from "@/lib/decision";
 
 export async function POST(request: Request) {
@@ -52,10 +52,10 @@ export async function POST(request: Request) {
     );
   }
 
-  // Même garde-fou pour les prêts trop petits : Michel ne peut rien en faire
-  // (les frais de transfert mangent l'économie), donc pas de lead au CRM.
-  if (montantTropPetit(input.balance, input.debtsToConsolidate)) {
-    return NextResponse.json({ success: false, error: MESSAGE_MONTANT_TROP_PETIT }, { status: 422 });
+  // Même garde-fou quand il reste trop peu à payer sur l'hypothèque (solde
+  // seul, sans les dettes) : pas un lead pour Michel, donc rien au CRM.
+  if (soldeTropPetit(input.balance)) {
+    return NextResponse.json({ success: false, error: MESSAGE_SOLDE_TROP_PETIT }, { status: 422 });
   }
 
   const leadId = randomUUID();
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   try {
     const { result } = await processLead(input);
 
-    // Une fois passés les garde-fous (échéance, montant minimum), tous les
+    // Une fois passés les garde-fous (échéance, solde minimum), tous les
     // verdicts valent un rappel de Michel.
     const crmPayload = buildCrmPayload(input, result.decision);
     const crm = await sendToCrm(crmPayload);
