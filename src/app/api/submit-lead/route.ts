@@ -9,6 +9,13 @@ import {
   MESSAGE_SOLDE_TROP_PETIT,
   soldeTropPetit,
 } from "@/lib/decision";
+import {
+  isValidVerificationToken,
+  isVerificationEnabled,
+  normalizePhone,
+} from "@/lib/phoneVerification";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -58,6 +65,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, error: MESSAGE_SOLDE_TROP_PETIT }, { status: 422 });
   }
 
+  // Numéro normalisé (+1XXXXXXXXXX) — refuse les faux numéros évidents.
+  const phoneE164 = normalizePhone(input.phone);
+  if (!phoneE164) {
+    return NextResponse.json(
+      { success: false, error: "Ce numéro ne semble pas valide. Entre un numéro à 10 chiffres." },
+      { status: 422 }
+    );
+  }
+  input.phone = phoneE164;
+
+  // Vérification SMS obligatoire dès que Twilio est configuré.
+  const verificationRequired = isVerificationEnabled();
+  const verificationToken = (body as { verificationToken?: unknown }).verificationToken;
+  if (verificationRequired && !isValidVerificationToken(verificationToken, phoneE164)) {
+    return NextResponse.json(
+      { success: false, error: "Confirme ton numéro avec le code reçu par texto.", needsVerification: true },
+      { status: 403 }
+    );
+  }
+
   const leadId = randomUUID();
 
   try {
@@ -66,6 +93,7 @@ export async function POST(request: Request) {
     // Une fois passés les garde-fous (échéance, solde minimum), tous les
     // verdicts valent un rappel de Michel.
     const crmPayload = buildCrmPayload(input, result.decision);
+    if (verificationRequired) crmPayload.tags.push("Téléphone vérifié");
     const crm = await sendToCrm(crmPayload);
     if (!crm.ok) {
       console.error(crm.error);
