@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 // confirmé via le CONFIG déjà en production le 2026-11-01.
 const META_PIXEL_ID = "1423223405838201";
 
-// Microsoft Clarity de Michel Turgeon — même projet que
-// refinancement-michel-turgeon.vercel.app, confirmé le 2026-11-01.
-const CLARITY_ID = "yu8eovjsvu";
+// Microsoft Clarity — projet propre à taux120jours-michel-turgeon
+// (séparé de refinancement-michel-turgeon depuis le 2026-12-17).
+const CLARITY_ID = "zunyjcovx9";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
