@@ -40,15 +40,30 @@ export function getLeadPeriod(): { periode: "jour" | "nuit"; lead_type: "lead_jo
 }
 
 /**
- * Segmentation semaine / fin de semaine selon le jour au Québec
- * (America/Toronto). Semaine = lundi au samedi, Fin de semaine = dimanche.
+ * Segmentation semaine / fin de semaine selon l'heure du Québec
+ * (America/Toronto). Fin de semaine = vendredi 20h au dimanche 23h59,
+ * Semaine = lundi 0h au vendredi 20h.
  */
-export function getLeadWeekPart(): { type_semaine: "semaine" | "fin_de_semaine" } {
+export function getLeadWeekPart(
+  now: Date = new Date()
+): { type_semaine: "semaine" | "fin_de_semaine" } {
   const weekday = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Toronto",
     weekday: "short",
-  }).format(new Date());
-  return { type_semaine: weekday === "Sun" ? "fin_de_semaine" : "semaine" };
+  })
+    .format(now)
+    .slice(0, 3); // "Fri." ou "Fri" selon la version d'ICU
+  const hour =
+    Number(
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Toronto",
+        hour: "2-digit",
+        hourCycle: "h23",
+      }).format(now)
+    ) % 24;
+  const isWeekend =
+    weekday === "Sat" || weekday === "Sun" || (weekday === "Fri" && hour >= 20);
+  return { type_semaine: isWeekend ? "fin_de_semaine" : "semaine" };
 }
 
 export function buildCrmPayload(input: RenewalInput, decision: DecisionResult): CrmPayload {
