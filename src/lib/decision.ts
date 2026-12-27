@@ -3,13 +3,13 @@ import type { DecisionResult, MarketRates, RenewalInput, Verdict } from "@/types
 /**
  * Moteur de décision renouvellement — traduction fidèle de la logique fournie
  * par Michel (deux leviers : bloquer le taux dès l'ouverture de la fenêtre de
- * 120 jours si le taux actuel est déjà bon, ou comparer pénalité vs économies
+ * 180 jours si le taux actuel est déjà bon, ou comparer pénalité vs économies
  * si le taux actuel est plus haut que le marché).
  *
  * Paramètres "métier" fixes (pas des taux de marché — ceux-là viennent de
  * lib/rates.ts) : à ajuster ici si Michel les confirme différemment un jour.
  */
-export const FENETRE_BLOCAGE_JOURS = 120;
+export const FENETRE_BLOCAGE_JOURS = 180;
 export const FRAIS_TRANSFERT = 0; // souvent payés par le nouveau prêteur
 export const SEUIL_GAIN_MINIMUM = 1000; // en bas de ça, briser ne vaut pas la peine
 

@@ -5,12 +5,12 @@ hypothèque répond à 6 questions (échéance, taux actuel, type de taux, solde
 consolider) et l'app applique un moteur de décision **déterministe** (pas une IA) pour trancher
 entre quatre verdicts :
 
-- **BLOQUER_MAINTENANT** — déjà dans la fenêtre de 120 jours avant l'échéance : on bloque un taux,
+- **BLOQUER_MAINTENANT** — déjà dans la fenêtre de 180 jours avant l'échéance : on bloque un taux,
   sans rien briser.
 - **FAIRE_MIEUX_MAINTENANT** — le taux actuel est plus haut que le marché, et le gain net (économies
   moins pénalité estimée) dépasse le seuil minimum : briser maintenant peut valoir la peine.
 - **FENETRE_A_VENIR** / **A_SURVEILLER** — rien à faire pour l'instant ; une date de rappel (échéance
-  − 120 jours) est calculée automatiquement.
+  − 180 jours) est calculée automatiquement.
 - **TAUX_INCONNU** — le client ne connaît pas son taux actuel : Michel doit d'abord le retrouver.
 
 La logique complète (pénalité 3 mois d'intérêts vs IRD, comparaison au marché, seuil de gain net)
@@ -54,5 +54,5 @@ Clarity de Michel (même compte pub, mêmes IDs — voir `src/app/layout.tsx` et
 
 ## Configuration métier
 
-Coordonnées du courtier : `src/lib/config.ts`. Paramètres fixes du moteur (fenêtre de 120 jours,
+Coordonnées du courtier : `src/lib/config.ts`. Paramètres fixes du moteur (fenêtre de 180 jours,
 frais de transfert, seuil de gain net minimum) : constantes en haut de `src/lib/decision.ts`.

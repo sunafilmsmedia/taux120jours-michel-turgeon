@@ -22,7 +22,7 @@ const TONE_STYLES: Record<string, string> = {
   info: "border-accent/40 bg-tint text-ink",
 };
 
-// La date de rappel (échéance - 120 jours) n'a de sens que pour un verdict
+// La date de rappel (échéance - 180 jours) n'a de sens que pour un verdict
 // "attends" : pour BLOQUER_MAINTENANT et FAIRE_MIEUX_MAINTENANT, cette date
 // est déjà passée (on est déjà dans ou après la fenêtre), donc trompeuse.
 function showRelance(verdict: Verdict): boolean {
@@ -116,7 +116,7 @@ export default function ResultView({ leadId }: { leadId: string }) {
 
           {showRelance(decision.verdict) && (
             <div className="mt-4 rounded-2xl border border-line bg-white p-5 text-sm text-muted">
-              Date de rappel prévue : <strong className="text-ink">{formatDateFr(decision.relance)}</strong> (120 jours
+              Date de rappel prévue : <strong className="text-ink">{formatDateFr(decision.relance)}</strong> (180 jours
               avant ton échéance, la fenêtre où tu peux bloquer un taux sans pénalité).
             </div>
           )}

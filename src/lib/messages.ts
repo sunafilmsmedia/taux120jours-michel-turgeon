@@ -51,7 +51,7 @@ export function buildVerdictContent(input: RenewalInput, decision: DecisionResul
       return {
         verdict: decision.verdict,
         headline: "Ta fenêtre approche",
-        message: `Ton échéance est encore dans environ ${moisRestants} mois — ni assez proche pour bloquer un taux, ni assez avantageux pour briser maintenant selon notre estimation. Michel va te recontacter autour du ${formatDateFr(decision.relance)}, 120 jours avant ton échéance, pour bloquer le meilleur taux au bon moment.`,
+        message: `Ton échéance est encore dans environ ${moisRestants} mois — ni assez proche pour bloquer un taux, ni assez avantageux pour briser maintenant selon notre estimation. Michel va te recontacter autour du ${formatDateFr(decision.relance)}, 180 jours avant ton échéance, pour bloquer le meilleur taux au bon moment.`,
         cta: "Être rappelé(e) au bon moment",
         tone: "neutral",
       };
@@ -61,7 +61,7 @@ export function buildVerdictContent(input: RenewalInput, decision: DecisionResul
       return {
         verdict: decision.verdict,
         headline: "Rien à faire pour l'instant",
-        message: `Ton échéance est encore loin (environ ${moisRestants} mois). Il n'y a pas d'avantage à bouger maintenant. On garde ton dossier ouvert et Michel te recontacte vers le ${formatDateFr(decision.relance)}, 120 jours avant ton échéance.`,
+        message: `Ton échéance est encore loin (environ ${moisRestants} mois). Il n'y a pas d'avantage à bouger maintenant. On garde ton dossier ouvert et Michel te recontacte vers le ${formatDateFr(decision.relance)}, 180 jours avant ton échéance.`,
         cta: "Garder mon dossier ouvert",
         tone: "neutral",
       };
